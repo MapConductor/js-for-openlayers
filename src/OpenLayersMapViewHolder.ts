@@ -55,7 +55,13 @@ export class OpenLayersMapViewHolder extends MapViewHolderBase<HTMLElement, Map>
     return Number.isFinite(latitude) && Number.isFinite(longitude) ? createGeoPoint({ latitude, longitude }) : null;
   }
 
-  toScreenOffset(position: GeoPointInterface): Offset {
+  /**
+   * Null before OpenLayers has drawn its first frame: until then
+   * `getPixelFromCoordinate()` returns null (it has no frame state), and reading
+   * it used to throw. Callers skip a null position for that frame, as they do for
+   * other providers whose projection can be unavailable.
+   */
+  toScreenOffset(position: GeoPointInterface): Offset | null {
     const coordinate = toCoordinate(position);
     const center = this.view.getCenter();
     const projectionExtent = this.view.getProjection().getExtent();
@@ -66,6 +72,7 @@ export class OpenLayersMapViewHolder extends MapViewHolderBase<HTMLElement, Map>
       }
     }
     const pixel = this.map.getPixelFromCoordinate(coordinate);
+    if (!pixel) return null;
     return this.mapPixelToViewport({ x: pixel[0], y: pixel[1] });
   }
 

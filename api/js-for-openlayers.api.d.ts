@@ -42,7 +42,13 @@ declare class OpenLayersMapViewHolder extends MapViewHolderBase<HTMLElement, Map
     get coordinateSystem(): MapCoordinateSystem;
     toProjectedPoint(position: GeoPointInterface): Offset | null;
     fromProjectedPoint(point: Offset): GeoPoint | null;
-    toScreenOffset(position: GeoPointInterface): Offset;
+    /**
+     * Null before OpenLayers has drawn its first frame: until then
+     * `getPixelFromCoordinate()` returns null (it has no frame state), and reading
+     * it used to throw. Callers skip a null position for that frame, as they do for
+     * other providers whose projection can be unavailable.
+     */
+    toScreenOffset(position: GeoPointInterface): Offset | null;
     fromScreenOffsetSync(offset: Offset): GeoPoint;
     private mapPixelToViewport;
     private viewportToMapPixel;
